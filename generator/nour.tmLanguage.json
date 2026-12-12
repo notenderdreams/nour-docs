@@ -1,0 +1,110 @@
+{
+	"name": "nour",
+	"scopeName": "source.nour",
+	"patterns": [{ "include": "#all" }],
+	"repository": {
+		"all": {
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#directive" },
+				{ "include": "#script" },
+				{ "include": "#declaration" },
+				{ "include": "#string" },
+				{ "include": "#field" },
+				{ "include": "#reference" },
+				{ "include": "#call" },
+				{ "include": "#number" },
+				{ "include": "#constant" },
+				{ "include": "#punctuation" }
+			]
+		},
+		"comment": {
+			"patterns": [
+				{ "name": "comment.line.documentation.nour", "match": "///.*$" },
+				{ "name": "comment.line.double-slash.nour", "match": "//.*$" },
+				{ "name": "comment.block.nour", "begin": "/\\*", "end": "\\*/" }
+			]
+		},
+		"directive": {
+			"match": "^\\s*(#)\\s*(include|define|undef|if|ifdef|ifndef|else|endif)\\b(?:\\s*(<[^>]*>|\"[^\"]*\"))?",
+			"captures": {
+				"1": { "name": "keyword.control.directive.nour" },
+				"2": { "name": "keyword.control.directive.nour" },
+				"3": { "name": "string.quoted.other.nour" }
+			}
+		},
+		"declaration": {
+			"match": "\\b(Executable|Library|Test|Project|Git|Toolchain|Action|Module|Profile)\\b(?:\\s+([A-Za-z_]\\w*))?",
+			"captures": {
+				"1": { "name": "storage.type.nour" },
+				"2": { "name": "entity.name.type.nour" }
+			}
+		},
+		"string": {
+			"name": "string.quoted.double.nour",
+			"begin": "\"",
+			"end": "\"",
+			"patterns": [{ "name": "constant.character.escape.nour", "match": "\\\\." }]
+		},
+		"field": {
+			"name": "variable.other.property.nour",
+			"match": "(?<![\\w\")\\]])\\.[A-Za-z_]\\w*"
+		},
+		"reference": {
+			"match": "(&)([A-Za-z_]\\w*)",
+			"captures": {
+				"1": { "name": "keyword.operator.reference.nour" },
+				"2": { "name": "variable.other.reference.nour" }
+			}
+		},
+		"call": {
+			"name": "support.function.nour",
+			"match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
+		},
+		"number": {
+			"name": "constant.numeric.nour",
+			"match": "\\b\\d+(?:\\.\\d+)?\\b"
+		},
+		"constant": {
+			"name": "constant.language.nour",
+			"match": "\\b(?:[A-Z][A-Z0-9_]{2,}|true|false|NULL)\\b"
+		},
+		"punctuation": {
+			"patterns": [
+				{ "name": "keyword.operator.nour", "match": ">=|<=|==|=|\\+|-" },
+				{ "name": "punctuation.nour", "match": "[{}\\[\\](),;]" }
+			]
+		},
+		"script": {
+			"begin": "\\b(script)\\s*(\\()",
+			"beginCaptures": {
+				"1": { "name": "support.function.nour" },
+				"2": { "name": "punctuation.nour" }
+			},
+			"end": "^(\\})",
+			"endCaptures": { "1": { "name": "punctuation.nour" } },
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#string" },
+				{
+					"match": "\\b([a-z_]+)(:)",
+					"captures": {
+						"1": { "name": "variable.parameter.nour" },
+						"2": { "name": "punctuation.nour" }
+					}
+				},
+				{
+					"begin": "(\\))\\s*(\\{)",
+					"beginCaptures": {
+						"1": { "name": "punctuation.nour" },
+						"2": { "name": "punctuation.nour" }
+					},
+					"end": "(?=^\\})",
+					"contentName": "meta.embedded.shell.nour",
+					"patterns": [{ "include": "source.shell" }]
+				},
+				{ "include": "#punctuation" }
+			]
+		}
+	}
+}

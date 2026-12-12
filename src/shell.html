@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<script>document.documentElement.dataset.theme = localStorage.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); if (localStorage.side === 'closed') document.documentElement.classList.add('side-closed');</script>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+	<button class="icon menu" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button>
+	<a class="brand" href="index.html" aria-label="Nour docs">nour<span>docs</span></a>
+	<button class="search-open"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search docs</span><kbd>⌘K</kbd></button>
+	<div class="actions">
+	<a class="link" href="introduction.html">Docs</a>
+	<a class="link" href="https://github.com/notenderdreams/nour" aria-label="GitHub">GitHub<span aria-hidden="true">↗</span></a>
+	<button class="icon theme" aria-label="Toggle theme">
+		<svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
+		<svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+	</button>
+	</div>
+</header>
+<aside class="side">
+	<nav aria-label="Documentation"><i class="pill hover"></i><i class="pill current"></i>{{sidebar}}</nav>
+	<div class="side-foot"><span class="version">v0.1.0</span><span class="keys"><kbd>←</kbd><kbd>→</kbd> pages</span></div>
+</aside>
+<div class="scrim"></div>
+<main tabindex="-1">{{content}}</main>
+<dialog class="search">
+	<input type="search" placeholder="Search docs…" aria-label="Search docs" autocomplete="off">
+	<ul></ul>
+	<p><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</p>
+</dialog>
+</body>
+</html>

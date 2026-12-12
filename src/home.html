@@ -1,0 +1,108 @@
+<div class="home">
+	<section class="hero">
+		<div class="intro">
+			{{wordmark}}
+			<h1><span>A build system for C,</span> <span>configured in C.</span></h1>
+			<p class="lede">One file of ordinary C declarations. Incremental builds, tests and Git dependencies included.</p>
+			<figure class="install"><pre><span>git clone https://github.com/notenderdreams/nour.git</span>
+<span>cd nour</span>
+<span>make</span></pre><button class="copy" aria-label="Copy install commands"></button></figure>
+			<p class="actions-row"><a class="button primary" href="quick-start.html">Quick start</a><a class="button" href="installation.html">Installation</a></p>
+		</div>
+		<div class="bloom"><canvas role="img" aria-label="A plumeria flower drawn in dots"></canvas></div>
+	</section>
+
+	<section class="block">
+		<div class="heading">
+			<h2>One file</h2>
+			<p><code>project.nour</code> describes the whole build. Targets are structs that refer to each other with <code>&amp;name</code>.</p>
+			<a href="manifest.html">Manifest reference</a>
+		</div>
+		<div class="window explorer">
+			{{explorer}}
+		</div>
+	</section>
+
+	<section class="block">
+		<div class="heading">
+			<h2>How it works</h2>
+			<p>Nour does not interpret your manifest. It turns it into C, builds that, and asks the result what to do.</p>
+		</div>
+		<div class="explain" data-steps="{{steps}}">{{explain}}</div>
+		<p class="note">Because the manifest is C, your compiler checks it, a mistake points at your own line, and there is no second language to learn.</p>
+	</section>
+
+	<section class="block">
+		<div class="heading">
+			<h2>Only what changed</h2>
+			<p>Edit a file and follow the work. Everything else is reused.</p>
+			<a href="incremental-rebuilds.html">How caching works</a>
+		</div>
+		<div class="window rebuild">
+			<div class="bar">
+				<span>The first build is done. Click a file to edit it.</span>
+				<button data-file="">Build without changes</button>
+			</div>
+			<div class="graph">
+				<svg class="wires" aria-hidden="true"></svg>
+				<div class="column">
+					<p>Sources</p>
+					<button class="node source" data-file="math.c">math.c<small></small></button>
+					<button class="node source" data-file="math.h">math.h<small></small></button>
+					<button class="node source" data-file="main.c">main.c<small></small></button>
+					<button class="node source" data-file="text.h">text.h<small></small></button>
+					<button class="node source" data-file="text.c">text.c<small></small></button>
+				</div>
+				<div class="column">
+					<p>Objects</p>
+					<div class="node object compiled" data-object="math.c">math.o<small>built</small></div>
+					<div class="node object compiled" data-object="main.c">main.o<small>built</small></div>
+					<div class="node object compiled" data-object="text.c">text.o<small>built</small></div>
+				</div>
+				<div class="column">
+					<p>Binary</p>
+					<div class="node app compiled">app<small>linked</small></div>
+				</div>
+			</div>
+			<p class="legend">
+				<span class="edited"><b>[*]</b>you edited it</span>
+				<span class="built"><b>[x]</b>built again</span>
+				<span class="kept"><b>[-]</b>reused from last time</span>
+			</p>
+			<div class="result" aria-live="polite">
+				<div class="speed">
+					<strong class="time">1.68 s</strong>
+					<span class="gain">first build</span>
+					<span class="total">3 compiled, 0 reused, linked</span>
+				</div>
+				<div class="race" aria-hidden="true">
+					<p><span>first build</span><i></i><em>1.68 s</em></p>
+					<p class="now" style="--w:1"><span>this build</span><i></i><em>1.68 s</em></p>
+				</div>
+			</div>
+		</div>
+		<p class="note">Recorded from a real three-file project on a Mac.</p>
+	</section>
+
+	<section class="block">
+		<div class="heading">
+			<h2>Included</h2>
+			<p>No plugins to install.</p>
+		</div>
+		<ul class="features">
+			<li><a href="testing.html"><code>nour test</code><b>Testing</b><span>Each test file builds into its own binary, with a bundled test header.</span></a></li>
+			<li><a href="git-dependencies.html"><code>nour update</code><b>Git dependencies</b><span>Fetched on first build and pinned to a commit in nour.lock.</span></a></li>
+			<li><a href="toolchains.html"><code>--toolchain</code><b>Cross compilation</b><span>Declare a Toolchain with a target triple, compiler and sysroot.</span></a></li>
+			<li><a href="manifest.html#executable"><code>.system</code><b>System libraries</b><span>Name pkg-config modules and their version ranges on a target.</span></a></li>
+			<li><a href="manifest.html#action"><code>nour actions</code><b>Actions</b><span>Script steps that rerun when the files they need change.</span></a></li>
+			<li><a href="editors.html"><code>nour lsp</code><b>Language server</b><span>Diagnostics, completion, hover and rename for manifests.</span></a></li>
+		</ul>
+	</section>
+
+	<footer>
+		<span>Nour</span>
+		<a href="introduction.html">Documentation</a>
+		<a href="cli.html">CLI</a>
+		<a href="https://github.com/notenderdreams/nour">GitHub</a>
+	</footer>
+</div>

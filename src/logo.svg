@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="mark" viewBox="-111 -111 222 222" aria-hidden="true">
+	<!-- Plumeria pudica. One petal is drawn once and turned five times. -->
+	<defs>
+		<path id="nour-shape" d="M0 0C-16-9-45-34-45-61-45-82-28-95-10-104-6-106-1-106 4-104 27-96 47-80 46-58 45-34 20-11 0 0Z"/>
+		<clipPath id="nour-within"><use href="#nour-shape"/></clipPath>
+		<radialGradient id="nour-white" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="102">
+			<stop offset=".2" stop-color="#fff6a8"/>
+			<stop offset=".52" stop-color="#fffef8"/>
+			<stop offset=".8" stop-color="#ffffff"/>
+			<stop offset="1" stop-color="#f2f4fa"/>
+		</radialGradient>
+		<linearGradient id="nour-yellow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-8" y2="-68">
+			<stop offset="0" stop-color="#d4ac00"/>
+			<stop offset=".4" stop-color="#fbd500"/>
+			<stop offset=".75" stop-color="#ffe94a" stop-opacity=".85"/>
+			<stop offset="1" stop-color="#fff48a" stop-opacity="0"/>
+		</linearGradient>
+		<!-- the trailing side dips under the next petal -->
+		<linearGradient id="nour-shade" gradientUnits="userSpaceOnUse" x1="46" y1="-66" x2="2" y2="-48">
+			<stop offset="0" stop-color="#8d9ab8" stop-opacity=".42"/>
+			<stop offset="1" stop-color="#8d9ab8" stop-opacity="0"/>
+		</linearGradient>
+		<filter id="nour-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2"/></filter>
+		<filter id="nour-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="-4" dy="1" stdDeviation="4.5" flood-color="#3b3320" flood-opacity=".34"/></filter>
+		<g id="nour-petal">
+			<g filter="url(#nour-lift)"><use href="#nour-shape" fill="url(#nour-white)"/></g>
+			<g clip-path="url(#nour-within)">
+				<use href="#nour-shape" fill="url(#nour-shade)"/>
+				<path d="M2 2C-20-12-30-40-17-68-8-62 4-40 8-22 10-10 8-2 2 2Z" fill="url(#nour-yellow)" filter="url(#nour-blur)"/>
+			</g>
+			<use href="#nour-shape" fill="none" stroke="#ccd2e0" stroke-width="1.3"/>
+		</g>
+		<mask id="nour-last" maskUnits="userSpaceOnUse" x="-111" y="-111" width="222" height="222"><use href="#nour-shape" transform="rotate(282)" fill="#fff" stroke="#fff" stroke-width="2"/></mask>
+	</defs>
+	<!-- outline: stroked first, so only the half outside the flower shows -->
+	<g fill="none" stroke="#737b92" stroke-width="6.5" stroke-linejoin="round">
+		<use href="#nour-shape" transform="rotate(-6)"/>
+		<use href="#nour-shape" transform="rotate(66)"/>
+		<use href="#nour-shape" transform="rotate(138)"/>
+		<use href="#nour-shape" transform="rotate(210)"/>
+		<use href="#nour-shape" transform="rotate(282)"/>
+	</g>
+	<use class="petal" href="#nour-petal" transform="rotate(-6)"/>
+	<use class="petal" href="#nour-petal" transform="rotate(66)"/>
+	<use class="petal" href="#nour-petal" transform="rotate(138)"/>
+	<use class="petal" href="#nour-petal" transform="rotate(210)"/>
+	<use class="petal" href="#nour-petal" transform="rotate(282)"/>
+	<!-- the first petal also lies over the last, closing the pinwheel -->
+	<g mask="url(#nour-last)"><use href="#nour-petal" transform="rotate(-6)"/></g>
+	<circle r="5" fill="#b89600" filter="url(#nour-blur)"/>
+</svg>

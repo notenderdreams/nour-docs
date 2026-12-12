@@ -1,0 +1,21 @@
+{
+    "name": "nour-docs",
+    "dependencies": {
+        "@fontsource-variable/geist": "^5.3.1",
+        "@fontsource-variable/jetbrains-mono": "^5.3.1",
+        "marked": "^18.4.1",
+        "shiki": "^4.6.1"
+    },
+    "private": true,
+    "scripts": {
+        "build": "bun generator/index.mjs",
+        "dev": "bun serve.mjs --watch",
+        "fmt": "prettier --write .",
+        "fmt:check": "prettier --check .",
+        "serve": "bun run build && bun serve.mjs"
+    },
+    "type": "module",
+    "devDependencies": {
+        "prettier": "^3.10.2"
+    }
+}
