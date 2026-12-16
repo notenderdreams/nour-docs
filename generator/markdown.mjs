@@ -4,6 +4,35 @@ import { createHighlighter, bundledThemes } from 'shiki';
 import { PAGES, file } from './pages.mjs';
 
 const LANGS = ['c', 'sh', 'lua', 'toml', 'json', 'text'];
+// Terminal output and session logs (unlabeled, text, terminal, output, session fences).
+const consoleLang = {
+    name: 'console',
+    scopeName: 'source.console',
+    patterns: [
+        { match: '^\\s*#.*$', name: 'comment.line.console' },
+        {
+            match: '^(\\s*)(\\$)(\\s+)(\\S+)',
+            captures: {
+                2: { name: 'keyword.operator.console' },
+                4: { name: 'entity.name.function.console' },
+            },
+        },
+        { match: '✓|\\b(?:ok|passed|PASS)\\b', name: 'string.ok.console' },
+        { match: '✗|\\b(?:failed?|error|FAIL)\\b', name: 'invalid.illegal.console' },
+        {
+            match: '\\b(?:fetch|compiled|reused|linked|nour)\\b',
+            name: 'entity.name.function.console',
+        },
+        { match: '"[^"]*"', name: 'string.quoted.console' },
+        { match: '\\b\\d[\\d.]*(?:\\s?(?:MiB|KiB|GiB|ms|s|%))?', name: 'constant.numeric.console' },
+        { match: '[\\w.-]+/[\\w./-]*', name: 'support.type.console' },
+        { match: '·|->|→', name: 'punctuation.console' },
+    ],
+};
+// manifests are often fenced as c
+const MANIFEST =
+    /^\s*(?:Executable|Library|Test|Project|Git|Toolchain|Action|Module|Profile)\s+\w+\s*=/m;
+const CONSOLE = ['text', 'terminal', 'output', 'session'];
 // Dark syntax colours from OV1's code editor; comments are lightened so they stay readable.
 const token = (foreground, ...scope) => ({ scope, settings: { foreground } });
 const ov1 = {
@@ -13,6 +42,7 @@ const ov1 = {
     tokenColors: [
         token('#7a82a8', 'comment', 'punctuation.definition.comment'),
         token('#bb9af7', 'keyword', 'storage'),
+        token('#f7768e', 'invalid'),
         token('#9ece6a', 'string'),
         token('#7aa2f7', 'entity.name.function', 'support.function'),
         token('#0db9d7', 'entity.name.type', 'storage.type', 'support.type'),
@@ -61,7 +91,10 @@ const light = {
     ],
 };
 const nour = await Bun.file(new URL('./nour.tmLanguage.json', import.meta.url)).json();
-export const hl = await createHighlighter({ themes: [light, ov1], langs: [...LANGS, nour] });
+export const hl = await createHighlighter({
+    themes: [light, ov1],
+    langs: [...LANGS, nour, consoleLang],
+});
 export const esc = (s) =>
     s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const plain = (html) =>
@@ -93,14 +126,15 @@ export const marked = new Marked({
         },
         code({ text, lang = '' }) {
             const name = lang.split(/\s/)[0] || 'text';
-            const real =
-                name === 'nour'
-                    ? 'nour'
-                    : name === 'bash'
-                      ? 'sh'
-                      : LANGS.includes(name)
-                        ? name
-                        : 'text';
+            const real = CONSOLE.includes(name)
+                ? 'console'
+                : name === 'nour' || (name === 'c' && MANIFEST.test(text))
+                  ? 'nour'
+                  : name === 'bash'
+                    ? 'sh'
+                    : LANGS.includes(name)
+                      ? name
+                      : 'text';
             let code = hl.codeToHtml(text, {
                 lang: real,
                 themes: { light: 'github-light-nour', dark: 'ov1' },
