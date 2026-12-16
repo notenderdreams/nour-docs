@@ -4,8 +4,8 @@ import { $, $$, el, main } from './dom.js';
 export const dialog = $('dialog.search');
 const input = $('input', dialog);
 const list = $('ul', dialog);
-let index,
-    picked = 0;
+let index;
+let picked = 0;
 
 // `text` as pieces, with every match of `words` wrapped in <mark>
 const lit = (text, words) => {

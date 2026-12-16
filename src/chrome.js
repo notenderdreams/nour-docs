@@ -9,8 +9,8 @@ function toggleTheme(e) {
             root.dataset.theme === 'dark' ? 'light' : 'dark');
     if (!document.startViewTransition || calm.matches) return flip();
     const r = e.currentTarget.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
+    const x = r.left + r.width / 2,
+        y = r.top + r.height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     document.startViewTransition(flip).ready.then(() =>
         root.animate(
