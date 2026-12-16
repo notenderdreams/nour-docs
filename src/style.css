@@ -2064,6 +2064,7 @@ dialog.term[open]::backdrop {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 250px));
     justify-content: space-between;
+    column-gap: 28px;
     padding: 14px 20px 18px;
 }
 .wires {
@@ -2295,7 +2296,7 @@ button.node:hover {
     font-size: 13px;
     color: var(--ink);
 }
-.home footer span {
+.home footer .author {
     margin-right: auto;
     font-family: 'JetBrains Mono', monospace;
 }
@@ -2480,9 +2481,18 @@ body:has(.home) {
 
 /* the build graph: boxes ticked as they are worked on, joined by square-cornered wires */
 .home .bar {
+    flex-wrap: wrap;
     background: none;
     border-bottom: var(--rule);
     padding-top: 12px;
+}
+.home .bar span {
+    min-width: 0;
+    flex: 1 1 200px;
+}
+.home .bar button {
+    flex: none;
+    white-space: nowrap;
 }
 .home .result {
     background: none;
@@ -2630,14 +2640,13 @@ body:has(.home) {
 }
 .race i {
     height: 10px;
-    background: repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 6px);
+    background: linear-gradient(90deg, var(--ink) 60%, transparent 60%) 0 0 / calc(100% / 80) 100%;
     opacity: 0.55;
-    transform-origin: left;
-    scale: var(--w, 1) 1;
-    transition: scale 0.7s var(--ease);
+    clip-path: inset(0 calc((1 - var(--w, 1)) * 100%) 0 0);
+    transition: clip-path 0.7s var(--ease);
 }
 .race .now i {
-    background: repeating-linear-gradient(90deg, var(--agent) 0 4px, transparent 4px 6px);
+    background-image: linear-gradient(90deg, var(--agent) 60%, transparent 60%);
     opacity: 1;
 }
 .race .now {
