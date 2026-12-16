@@ -1,4 +1,4 @@
-import { watch, existsSync } from 'node:fs';
+import { watch } from 'node:fs';
 import { REPO } from './generator/pages.mjs';
 
 const root = import.meta.dir;
@@ -10,8 +10,16 @@ const enc = new TextEncoder();
 const send = (text) => clients.forEach((c) => c.enqueue(enc.encode(text)));
 const reloader = '<script>new EventSource("/__reload").onmessage=()=>location.reload()</script>';
 
+// one line per event: time, event, detail. Colour is a light touch and off when piped
+const tint = process.stdout.isTTY && !process.env.NO_COLOR;
+const paint = (code, text) => (tint ? `\x1b[${code}m${text}\x1b[0m` : text);
+const log = (event, code, detail) => {
+    const time = new Date().toTimeString().slice(0, 8);
+    console.log(`${paint(2, time)}  ${paint(code, event.padEnd(9))}${detail}`);
+};
+
 const server = Bun.serve({
-    hostname: 'localhost',
+    hostname: process.env.HOST ?? '0.0.0.0',
     port: process.env.PORT ?? 6687,
     idleTimeout: 0,
     async fetch(req) {
@@ -38,15 +46,33 @@ const server = Bun.serve({
             : new Response(file, { headers });
     },
 });
-console.log(`http://localhost:${server.port}`);
+const lan = Object.values((await import('node:os')).networkInterfaces())
+    .flat()
+    .find((i) => i.family === 'IPv4' && !i.internal)?.address;
+console.log(
+    `\nnour docs serving on\n  ${paint(36, `http://localhost:${server.port}`)}${lan ? `\n  ${paint(36, `http://${lan}:${server.port}`)}  (Wi-Fi)` : ''}${live ? '' : paint(2, '  (static, no reload)')}\n`,
+);
 
 if (live) {
+    log('watching', '2;36', 'content, src, generator  (Ctrl+C to stop)');
+    const tabs = () =>
+        clients.size ? `${clients.size} tab${clients.size > 1 ? 's' : ''}` : 'no tabs open';
+
+    const pending = new Set();
     let building = false,
         again = false,
         timer;
     const build = async () => {
         if (building) return (again = true);
         building = true;
+        const files = [...pending];
+        pending.clear();
+        if (files.length)
+            log(
+                'change',
+                '2;33',
+                files.length > 1 ? `${files[0]} (+${files.length - 1} more)` : files[0],
+            );
         const start = performance.now();
         const run = Bun.spawn(['bun', 'generator/index.mjs'], {
             cwd: root,
@@ -57,21 +83,30 @@ if (live) {
             new Response(run.stdout).text(),
             new Response(run.stderr).text(),
         ]);
+        const took = `${Math.round(performance.now() - start)}ms`;
         if ((await run.exited) === 0) {
-            console.log(`${out.trim()} in ${Math.round(performance.now() - start)}ms, reloading`);
+            log('built', 32, `${out.trim().replace(/^built /, '')}  ${paint(2, took)}`);
+            if (files.length) log('reload', '2;36', tabs());
             send('data: reload\n\n');
-        } else console.error(`build failed:\n${err}`);
+        } else {
+            log('error', 31, `build failed  ${paint(2, took)}`);
+            console.error(paint(2, err.trim().replace(/^/gm, '          ')));
+        }
         building = false;
         if (again) ((again = false), build());
     };
-    // the docs that come from the nour repo are sources too
-    for (const dir of ['content', 'src', 'generator', `${REPO}/docs`])
-        if (existsSync(dir))
-            watch(
-                dir,
-                { recursive: true },
-                () => (clearTimeout(timer), (timer = setTimeout(build, 80))),
-            );
+    // the docs that come from the nour repo are sources too; Bun has no watcher of its own, and a
+    // missing folder (no nour checkout) just throws
+    for (const dir of ['content', 'src', 'generator', `${REPO}/docs`]) {
+        try {
+            watch(dir, { recursive: true }, (_, name) => {
+                if (!name || name.startsWith('.') || name.endsWith('~')) return;
+                pending.add(`${dir}/${name}`);
+                clearTimeout(timer);
+                timer = setTimeout(build, 80);
+            });
+        } catch {}
+    }
     setInterval(() => send(': ping\n\n'), 15000);
     build();
 }
