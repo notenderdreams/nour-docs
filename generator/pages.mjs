@@ -20,6 +20,13 @@ export const ICONS = {
     editors: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5"/>',
     manifest: '<path d="M6 3h8l4 4v14H6Zm8 0v4h4M9 12h6m-6 4h6"/>',
     cli: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/>',
+    dependencies:
+        '<circle cx="6" cy="6" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="12" cy="18" r="2.500"/><path d="m7.500 8 3.500 8M16.500 8 13 16M8.500 6h7"/>',
+    executable: '<path d="M8 5v14l11-7Z"/>',
+    library: '<path d="M5 4v16M10 4v16M15 5.500l4 14.500M15 5.500 19 4"/>',
+    module: '<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9ZM12 12l8-4.500M12 12 4 7.500M12 12v9"/>',
+    'parallel-builds': '<path d="M4 7h16M4 12h16M4 17h16M9 4v6M15 9v6M11 14v6"/>',
+    'c-standard': '<path d="M7 5H5v14h2M17 5h2v14h-2M10 9v6m4-6v6"/>',
     'incremental-rebuilds':
         '<path d="M19 12a7 7 0 0 1-12 5M5 12a7 7 0 0 1 12-5m0-3v3h-3M7 20v-3h3"/>',
 };
