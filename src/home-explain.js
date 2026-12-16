@@ -1,4 +1,4 @@
-import { $, $$, calm, html, svg } from './dom.js';
+import { $, $$, EASE, calm, html, svg } from './dom.js';
 
 // "How it works": the input file on the left, and on the right an empty frame for the output. A wire
 // runs from each input line to the line it became, and that line appears as the wire lands; then
@@ -85,6 +85,14 @@ export function startExplain() {
     function show(i, auto) {
         // left the homepage mid-play: let the rest of the timers fall away
         if (!box.isConnected) return;
+        // stacked on a phone the panes don't slide sideways, so the output rises into the input's place
+        const rise =
+            now >= 0 &&
+            i === now + 1 &&
+            !calm.matches &&
+            getComputedStyle(stage).flexDirection === 'column'
+                ? panes[i].getBoundingClientRect().top
+                : null;
         now = i;
         clearTimeout(timer);
         later.forEach(clearTimeout);
@@ -96,6 +104,14 @@ export function startExplain() {
         panes.forEach((p, n) => {
             p.className = `pane ${n === i ? 'l' : n === i + 1 ? 'r' : n < i ? 'past' : 'next'}`;
         });
+        if (rise !== null) {
+            const dy = rise - panes[i].getBoundingClientRect().top;
+            panes[i].animate({ translate: [`0 ${dy}px`, '0 0'] }, { duration: 700, easing: EASE });
+            panes[i + 1].animate(
+                { opacity: [0, 1], translate: ['0 40px', '0 0'] },
+                { duration: 600, delay: 250, easing: EASE, fill: 'backwards' },
+            );
+        }
         box.classList.toggle('auto', auto);
         ticks.forEach((t, n) => {
             t.classList.toggle('done', n < i);

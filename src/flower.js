@@ -5,13 +5,13 @@
  * pointer. */
 import { calm } from './dom.js';
 
-const WIDE = 100,
-    HIGH = 118; // the flower's box in drawing units; the canvas may be wider
+const WIDE = 100;
+const HIGH = 118; // the flower's box in drawing units; the canvas may be wider
 // a braille cell: two dots across and four down, set a little apart from the next cell
-const CW = WIDE / 70,
-    CH = CW * 1.78;
-const DOTS_X = [0.28, 0.72],
-    DOTS_Y = [0.14, 0.38, 0.62, 0.86];
+const CW = WIDE / 70;
+const CH = CW * 1.78;
+const DOTS_X = [0.28, 0.72];
+const DOTS_Y = [0.14, 0.38, 0.62, 0.86];
 const FINE = 4; // off-screen pixels per unit
 // room around the box, for leaf tips and for everything that sways (style.css matches it)
 const EDGE = 10;
@@ -30,8 +30,10 @@ const VEINS = [
 const BUD = 'M0 0C-9-6-10-19 0-32 10-19 9-6 0 0Z';
 // seconds each part takes to arrive or open
 const GROW = 1.1;
-const THROAT = [46, 49],
-    END_Y = 104;
+// on a phone the stem's first sweep is off screen or cut off, so the growth starts this far in
+const SKIP = 0.4;
+const THROAT = [46, 49];
+const END_Y = 104;
 
 // the same dot always gets the same grain
 const chance = (x, y, salt = 0) => {
@@ -454,8 +456,8 @@ export function startFlower(canvas) {
             // gone by 70% of the fall, well above the bottom edge
             const alpha = Math.min(1, t * 8, (0.7 - t) * 3.5);
             if (alpha <= 0) continue;
-            const x = 22 + 56 * chance(i, turn) - 26 * t + 5 * Math.sin(t * 11 + i);
-            const y = 58 + 66 * t * (0.4 + 0.6 * t);
+            const x = 22 + 56 * chance(i, turn) - 26 * t + 5 * Math.sin(t * 11 + i),
+                y = 58 + 66 * t * (0.4 + 0.6 * t);
             ctx.save();
             ctx.translate(x * unit - petal.left, y * unit - petal.top);
             turnAbout([14, 11], t * 7 * (i % 2 ? 1 : -1) + i);
@@ -473,7 +475,7 @@ export function startFlower(canvas) {
         frame = 0;
         // leaving the page removes the canvas, which ends the loop
         if (!canvas.isConnected) return stop();
-        from ||= now;
+        from ||= now - (matchMedia('(max-width: 860px)').matches ? SKIP * 1000 : 0);
         pointer.atX += (pointer.x - pointer.atX) * 0.05;
         pointer.atY += (pointer.y - pointer.atY) * 0.05;
         // a few dots twinkle

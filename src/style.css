@@ -2330,6 +2330,8 @@ body:has(.home) {
     display: block;
     width: calc(var(--name) * 1.0976);
     height: auto;
+    /* 90 x 33 cells (82 x 25 tiles + 4 padding each side); reserved so the layout doesn't jump when JS sizes the canvas */
+    aspect-ratio: 90 / 33;
     margin: calc(var(--name) * -0.0488) 0 calc(30px - var(--name) * 0.0488)
         calc(var(--name) * -0.0488);
     color: var(--head);
@@ -3035,9 +3037,15 @@ body:has(.home) {
     .hero h1 span,
     .intro > :not(h1, .wordmark) {
         animation: arrive 0.9s var(--ease) backwards;
+        will-change: opacity, translate;
+    }
+    @media (hover: hover) and (min-width: 861px) {
+        .hero h1 span {
+            animation-name: arrive-title;
+        }
     }
     .hero h1 span + span {
-        animation-delay: 0.08s;
+        animation-delay: 0.1s;
     }
     .lede {
         animation-delay: 0.16s;
@@ -3062,8 +3070,15 @@ body:has(.home) {
 @keyframes arrive {
     from {
         opacity: 0;
-        translate: 0 18px;
-        filter: blur(6px);
+        translate: 0 24px;
+    }
+}
+/* Only the two title lines blur; blurring body text is what made the rest stutter. */
+@keyframes arrive-title {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+        filter: blur(8px);
     }
 }
 @keyframes rise-in {
