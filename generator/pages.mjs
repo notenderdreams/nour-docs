@@ -27,13 +27,6 @@ export const NAV = [
         ],
     ],
 ];
-export const FROM_REPO = new Set([
-    'testing',
-    'git-dependencies',
-    'toolchains',
-    'editors',
-    'incremental-rebuilds',
-]);
 export const PAGES = NAV.flatMap(([group, items]) =>
     items.map(([slug, label]) => ({ group, slug, label })),
 );

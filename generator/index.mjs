@@ -1,6 +1,6 @@
-// Static docs build. Guides come straight from the nour repo, so they never drift.
+// Static docs build. Every page comes straight from the nour repo, so it never drifts.
 import { $ } from 'bun';
-import { REPO, FROM_REPO, PAGES, file } from './pages.mjs';
+import { REPO, PAGES, file } from './pages.mjs';
 import { marked, plain, resetIds } from './markdown.mjs';
 import { sidebar } from './sidebar.mjs';
 import { withTerminal } from './cli.mjs';
@@ -12,9 +12,7 @@ const search = [];
 await $`rm -rf dist`;
 
 for (const [i, page] of PAGES.entries()) {
-    let md = await Bun.file(
-        FROM_REPO.has(page.slug) ? `${REPO}/docs/${page.slug}.md` : `content/${page.slug}.md`,
-    ).text();
+    let md = await Bun.file(`${REPO}/docs/${page.slug}.md`).text();
     // Pointers to local, gitignored specs mean nothing to a reader of the site.
     md = md.replace(/^The requirements are in `\.scratch\/.*\n/gm, '');
     resetIds();
@@ -44,7 +42,7 @@ for (const [i, page] of PAGES.entries()) {
                 : '',
         )
         .join('');
-    const content = `<article data-md="${page.slug}.md"${FROM_REPO.has(page.slug) ? ` data-source="https://github.com/notenderdreams/nour/blob/main/docs/${page.slug}.md"` : ''}><p class="kicker">${page.group}</p>${body}<nav class="pager">${pager}</nav></article>
+    const content = `<article data-md="${page.slug}.md" data-source="https://github.com/notenderdreams/nour/blob/main/docs/${page.slug}.md"><p class="kicker">${page.group}</p>${body}<nav class="pager">${pager}</nav></article>
 <aside class="toc" aria-label="On this page"></aside>`;
     await Bun.write(
         `dist/${file(page.slug)}`,
