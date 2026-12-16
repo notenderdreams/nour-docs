@@ -25,7 +25,8 @@ nour-docs       ──push to master──────────────�
 ## Edit a page
 
 1. Edit `docs/<page>.md` in the nour repo.
-2. Preview it here with `bun run dev`. It reloads when nour's docs change.
+2. Preview it with `bun run dev` in nour-docs (see [Work on the site](#work-on-the-site) for the
+   first setup). It reloads when nour's docs change.
 3. Push nour's `main`.
 
 Saving a file deploys nothing, and neither does a push to another branch. Only `main` counts.
@@ -39,7 +40,12 @@ Saving a file deploys nothing, and neither does a push to another branch. Only `
 
 ## Work on the site
 
+Clone both repos into the same folder: the site reads its pages from `../nour/docs`.
+
 ```sh
+git clone https://github.com/notenderdreams/nour
+git clone https://github.com/notenderdreams/nour-docs
+cd nour-docs
 bun install
 bun run dev     # http://localhost:6687, also on your Wi-Fi address for phones
 bun run build   # writes dist/
