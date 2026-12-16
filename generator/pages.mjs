@@ -1,32 +1,7 @@
 // What pages exist, where their markdown lives, and the nav icons.
 export const REPO = process.env.NOUR_REPO ?? '../nour';
-export const NAV = [
-    [
-        'Get started',
-        [
-            ['introduction', 'Introduction'],
-            ['installation', 'Installation'],
-            ['quick-start', 'Quick start'],
-        ],
-    ],
-    [
-        'Guides',
-        [
-            ['testing', 'Testing'],
-            ['git-dependencies', 'Git dependencies'],
-            ['toolchains', 'Toolchains'],
-            ['editors', 'Editor support'],
-        ],
-    ],
-    [
-        'Reference',
-        [
-            ['manifest', 'Manifest'],
-            ['cli', 'CLI'],
-            ['incremental-rebuilds', 'Incremental rebuilds'],
-        ],
-    ],
-];
+// The sidebar lives next to the pages: nour/docs/nav.json.
+export const NAV = (await Bun.file(`${REPO}/docs/nav.json`).json()).map((g) => [g.group, g.pages]);
 export const PAGES = NAV.flatMap(([group, items]) =>
     items.map(([slug, label]) => ({ group, slug, label })),
 );

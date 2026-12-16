@@ -34,9 +34,11 @@ Saving a file deploys nothing, and neither does a push to another branch. Only `
 ## Add a page
 
 1. Write `docs/<slug>.md` in nour.
-2. Add `['<slug>', 'Label']` to `NAV` in `generator/pages.mjs`, in the group it belongs to.
-3. Add an icon for it to `ICONS` in the same file: the inner SVG of a 24×24 stroke icon.
-4. Push both repos.
+2. Add `["<slug>", "Label"]` to its group in `docs/nav.json` in nour. A new group is a new
+   `{ "group", "pages" }` entry.
+3. Optional: add an icon to `ICONS` in `generator/pages.mjs` (inner SVG of a 24×24 stroke icon).
+   Without one the page gets the generic document icon.
+4. Push nour's `main`. Push nour-docs only if you added an icon.
 
 ## Work on the site
 
