@@ -1,5 +1,4 @@
 // Markdown to HTML, with syntax highlighting. Dark theme colours come from OV1's code editor.
-import { readFileSync } from 'node:fs';
 import { Marked } from 'marked';
 import { createHighlighter, bundledThemes } from 'shiki';
 import { PAGES, file } from './pages.mjs';
@@ -61,7 +60,7 @@ const light = {
         token('#24292e', 'punctuation.nour'),
     ],
 };
-const nour = JSON.parse(readFileSync(new URL('./nour.tmLanguage.json', import.meta.url), 'utf8'));
+const nour = await Bun.file(new URL('./nour.tmLanguage.json', import.meta.url)).json();
 export const hl = await createHighlighter({ themes: [light, ov1], langs: [...LANGS, nour] });
 export const esc = (s) =>
     s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

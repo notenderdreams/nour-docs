@@ -1,22 +1,20 @@
 // Static docs build. Guides come straight from the nour repo, so they never drift.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync } from 'node:fs';
+import { $ } from 'bun';
 import { REPO, FROM_REPO, PAGES, file } from './pages.mjs';
 import { marked, plain, resetIds } from './markdown.mjs';
 import { sidebar } from './sidebar.mjs';
 import { withTerminal } from './cli.mjs';
 import { explorer, explain, explainSteps } from './home.mjs';
 
-const shell = readFileSync('src/shell.html', 'utf8');
+const shell = await Bun.file('src/shell.html').text();
 const search = [];
 
-rmSync('dist', { recursive: true, force: true });
-mkdirSync('dist/fonts', { recursive: true });
+await $`rm -rf dist`;
 
-PAGES.forEach((page, i) => {
-    let md = readFileSync(
+for (const [i, page] of PAGES.entries()) {
+    let md = await Bun.file(
         FROM_REPO.has(page.slug) ? `${REPO}/docs/${page.slug}.md` : `content/${page.slug}.md`,
-        'utf8',
-    );
+    ).text();
     // Pointers to local, gitignored specs mean nothing to a reader of the site.
     md = md.replace(/^The requirements are in `\.scratch\/.*\n/gm, '');
     resetIds();
@@ -48,22 +46,23 @@ PAGES.forEach((page, i) => {
         .join('');
     const content = `<article data-md="${page.slug}.md"${FROM_REPO.has(page.slug) ? ` data-source="https://github.com/notenderdreams/nour/blob/main/docs/${page.slug}.md"` : ''}><p class="kicker">${page.group}</p>${body}<nav class="pager">${pager}</nav></article>
 <aside class="toc" aria-label="On this page"></aside>`;
-    writeFileSync(
+    await Bun.write(
         `dist/${file(page.slug)}`,
         shell
             .replace('{{title}}', () => `${page.label} · Nour`)
             .replace('{{sidebar}}', () => sidebar)
             .replace('{{content}}', () => content),
     );
-    writeFileSync(`dist/${page.slug}.md`, md);
-});
+    await Bun.write(`dist/${page.slug}.md`, md);
+}
 
-const home = readFileSync('src/home.html', 'utf8')
+const wordmark = await Bun.file('src/wordmark.html').text();
+const home = (await Bun.file('src/home.html').text())
     .replace('{{explorer}}', () => explorer)
     .replace('{{explain}}', () => explain)
     .replace('{{steps}}', () => explainSteps)
-    .replace('{{wordmark}}', () => readFileSync('src/wordmark.html', 'utf8'));
-writeFileSync(
+    .replace('{{wordmark}}', () => wordmark);
+await Bun.write(
     'dist/index.html',
     shell
         .replace('{{title}}', () => 'Nour · A C build system')
@@ -71,17 +70,16 @@ writeFileSync(
         .replace('{{content}}', () => home),
 );
 
-writeFileSync('dist/search.json', JSON.stringify(search));
+await Bun.write('dist/search.json', JSON.stringify(search));
 // the browser's files: the stylesheet, the logo and every script
-for (const name of [
-    'style.css',
-    'logo.svg',
-    ...readdirSync('src').filter((n) => n.endsWith('.js')),
-])
-    cpSync(`src/${name}`, `dist/${name}`);
+const scripts = await Array.fromAsync(new Bun.Glob('*.js').scan('src'));
+for (const name of ['style.css', 'logo.svg', ...scripts])
+    await Bun.write(`dist/${name}`, await Bun.file(`src/${name}`).bytes());
 for (const name of ['geist', 'jetbrains-mono'])
-    cpSync(
-        `node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`,
+    await Bun.write(
         `dist/fonts/${name}.woff2`,
+        await Bun.file(
+            `node_modules/@fontsource-variable/${name}/files/${name}-latin-wght-normal.woff2`,
+        ).bytes(),
     );
-console.log(`built ${PAGES.length} pages, ${search.length} search sections`);
+console.log(`built ${PAGES.length} pages, ${search.length} sections`);

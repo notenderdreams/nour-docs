@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { esc } from './markdown.mjs';
 
 // CLI page: a command in the table opens a terminal that runs it. Each section of cli-sessions.md is
@@ -22,7 +21,7 @@ const cd = (from, to) =>
         );
 // A labelled command starts a step, which the terminal's timeline lists; each step remembers its
 // directory, so it can also be played on its own.
-const sessions = readFileSync('content/cli-sessions.md', 'utf8')
+const sessions = (await Bun.file('content/cli-sessions.md').text())
     .split(/^## /m)
     .slice(1)
     .map((part) => {

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { file } from './pages.mjs';
 import { esc, marked, shine, resetIds } from './markdown.mjs';
 
@@ -10,7 +9,7 @@ const paint = (line) =>
         .replace(/^( *)(ok|✓)(?= )/, '$1<b>$2</b>')
         .replace(/\bfetch\b/, '<em>fetch</em>')
         .replace(/^#.*/, '<i>$&</i>');
-const examples = readFileSync('content/home-examples.md', 'utf8')
+const examples = (await Bun.file('content/home-examples.md').text())
     .split(/^## /m)
     .slice(1)
     .map((part) => {
