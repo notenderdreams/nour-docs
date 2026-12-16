@@ -61,6 +61,9 @@
     --mono: 'JetBrains Mono', monospace;
     --rule: 1px dashed var(--ink);
 }
+:root[data-theme='dark'] {
+    --rule: 1px dashed #5c5c5c;
+}
 
 * {
     box-sizing: border-box;
