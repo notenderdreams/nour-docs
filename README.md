@@ -73,7 +73,6 @@ If the project ever needs to be set up again:
 | Build command | `bun install && git clone --depth 1 https://github.com/notenderdreams/nour .nour && NOUR_REPO=.nour bun run build` |
 | Build output directory | `dist` |
 | Environment variable | `BUN_VERSION` = `1.4.0` |
-| Custom domain | `nour.enderdreams.me`: a CNAME at Namecheap, host `nour`, value `nour-docs.pages.dev` |
 | Deploy hook | Settings → Builds → Deploy hooks, branch `master`. Its URL goes in nour's `DOCS_DEPLOY_HOOK` secret |
 
 Cloudflare serves pages without `.html`: `testing.html` redirects to `/testing`.
